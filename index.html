@@ -8,7 +8,7 @@
 <style>
 :root{--navy:#12345a;--blue:#dceafa;--pale:#f3f7fc;--line:#a9bfd5;--ink:#182536;--muted:#637286}
 *{box-sizing:border-box}body{margin:0;background:#eef3f8;color:var(--ink);font:15px Arial,sans-serif}
-header{background:linear-gradient(120deg,#0c2848,#1b568b);color:white;padding:18px max(16px,calc((100% - 1100px)/2));display:flex;align-items:center;gap:14px}
+header{background:linear-gradient(120deg,#0c2848,#1b568b);color:white;padding:18px max(16px,calc((100% - 1100px)/2));display:flex;align-items:center;gap:14px;flex-wrap:wrap}.installBtn{margin-left:auto;background:#fff;color:#12345a;border:2px solid #dceafa;padding:10px 15px;border-radius:10px;font-weight:800;white-space:nowrap}.installBtn:active{transform:scale(.98)}
 .logo{font-size:34px}header h1{margin:0;font-size:22px}header p{margin:4px 0 0;color:#d5e7f7;font-size:13px}
 main{max-width:1100px;margin:20px auto;padding:0 14px}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
 button,.tab{border:0;border-radius:9px;padding:11px 15px;font-weight:700;cursor:pointer}
@@ -40,7 +40,7 @@ textarea{min-height:78px;resize:vertical}.field{margin-bottom:9px}
 </style>
 </head>
 <body>
-<header><div class="logo">💧</div><div><h1>ETA | CONTROLE OPERACIONAL</h1><p>Registro e relatório de passagem de turno</p></div></header>
+<header><div class="logo">💧</div><div><h1>ETA | CONTROLE OPERACIONAL</h1><p>Registro e relatório de passagem de turno</p></div><button class="installBtn" id="installBtn" type="button">⬇ Instalar aplicativo</button></header>
 <main>
 <div class="tabs">
 <button class="tab active" data-tab="form">Novo relatório</button><button class="tab" data-tab="history">Histórico</button><button class="tab" data-tab="preview">Prévia A4</button>
@@ -108,6 +108,25 @@ textarea{min-height:78px;resize:vertical}.field{margin-bottom:9px}
 <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
 <script>
 const $=id=>document.getElementById(id);
+let deferredInstallPrompt=null;
+const installButton=$('installBtn');
+window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();deferredInstallPrompt=event;installButton.textContent='⬇ Instalar aplicativo';installButton.classList.remove('hidden')});
+window.addEventListener('appinstalled',()=>{deferredInstallPrompt=null;installButton.classList.add('hidden');alert('Aplicativo ETA instalado com sucesso!')});
+installButton.onclick=async()=>{
+ if(deferredInstallPrompt){
+  deferredInstallPrompt.prompt();
+  const choice=await deferredInstallPrompt.userChoice;
+  deferredInstallPrompt=null;
+  if(choice.outcome==='accepted')installButton.classList.add('hidden');
+ }else{
+  const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
+  const isStandalone=window.matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+  if(isStandalone){alert('O aplicativo ETA já está instalado neste dispositivo.');return}
+  if(isIOS)alert('Para instalar no iPhone: toque em Compartilhar (quadrado com seta) e escolha “Adicionar à Tela de Início”.');
+  else alert('Para instalar: abra este site no Google Chrome, toque nos três pontinhos ⋮ e escolha “Instalar app” ou “Adicionar à tela inicial”. Se a opção não aparecer, atualize a página e tente novamente.');
+ }
+};
+if(window.matchMedia('(display-mode: standalone)').matches||navigator.standalone)installButton.classList.add('hidden');
 const ids=['date','time','from','to','treatedTurb','fluor','chlorine','treatedPh','rawTurb','rawPh','flow','sulfateDose','sulfateDensity','sulfateTime','carbonateDose','carbonateDensity','carbonateTime','bromothymol','aspect','flocPh','decanterWash','filterWash','gateDistance','largeTank','smallTank','reservoir','brineClean','brineSupply','chlorineMaker','pumpTite','pumpBlue','notes'];
 const labels={treatedTurb:'Turbidez',fluor:'Flúor',chlorine:'Cloro',treatedPh:'pH',rawTurb:'Turbidez',rawPh:'pH',sulfateDose:'Dosagem',sulfateDensity:'Densidade',sulfateTime:'Tinas às',carbonateDose:'Dosagem',carbonateDensity:'Densidade',carbonateTime:'Tinas às',bromothymol:'Bromotimol',aspect:'Aspecto',flocPh:'pH floculação',decanterWash:'Lavagem',filterWash:'Lavagem dos filtros',gateDistance:'Distância guilhotina',largeTank:'Caixa grande',smallTank:'Caixa pequena',reservoir:'Reservatório',brineClean:'Limpeza',brineSupply:'Abastecimento',chlorineMaker:'Produtor de cloro',pumpTite:'Tite',pumpBlue:'Azul'};
 function getData(){let d={};ids.forEach(k=>d[k]=$(k).value);return d}
