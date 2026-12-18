@@ -1,0 +1,11 @@
+{
+  "name": "ETA | Passagem de Turno",
+  "short_name": "ETA Turno",
+  "description": "Registro e relatório operacional de passagem de turno da Estação de Tratamento de Água.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#eef3f8",
+  "theme_color": "#12345a",
+  "lang": "pt-BR"
+}
