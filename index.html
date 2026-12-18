@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#12345a"><meta name="description" content="Relatório de passagem de turno da ETA">
+<link rel="manifest" href="manifest.webmanifest">
+<title>ETA | Passagem de Turno</title>
+<style>
+:root{--navy:#12345a;--blue:#dceafa;--pale:#f3f7fc;--line:#a9bfd5;--ink:#182536;--muted:#637286}
+*{box-sizing:border-box}body{margin:0;background:#eef3f8;color:var(--ink);font:15px Arial,sans-serif}
+header{background:linear-gradient(120deg,#0c2848,#1b568b);color:white;padding:18px max(16px,calc((100% - 1100px)/2));display:flex;align-items:center;gap:14px}
+.logo{font-size:34px}header h1{margin:0;font-size:22px}header p{margin:4px 0 0;color:#d5e7f7;font-size:13px}
+main{max-width:1100px;margin:20px auto;padding:0 14px}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+button,.tab{border:0;border-radius:9px;padding:11px 15px;font-weight:700;cursor:pointer}
+.tab{background:#dce6f0;color:var(--navy)}.tab.active{background:var(--navy);color:white}
+.panel{background:white;border:1px solid #d8e2ec;border-radius:14px;padding:18px;margin-bottom:16px;box-shadow:0 4px 18px #173b5b0c}
+h2{font-size:17px;color:var(--navy);margin:0 0 14px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.group{border:1px solid #d9e4ef;border-radius:11px;padding:13px}.group h3{margin:0 0 11px;color:var(--navy);font-size:14px}
+label{display:block;font-size:12px;color:#42546a;font-weight:700;margin-bottom:4px}
+input,textarea,select{width:100%;padding:10px;border:1px solid #bdcddd;border-radius:8px;background:#fff;font:14px Arial;color:#172638}
+textarea{min-height:78px;resize:vertical}.field{margin-bottom:9px}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
+.primary{background:var(--navy);color:white}.secondary{background:#e5eef7;color:var(--navy)}.whats{background:#168b52;color:white}.danger{background:#fae7e7;color:#9b2525}
+.note{font-size:12px;color:var(--muted);line-height:1.5}
+#historyList{display:grid;gap:8px}.historyItem{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px;border:1px solid #dce5ef;border-radius:9px}
+.hidden{display:none!important}
+#reportWrap{overflow:auto;background:#dce4ec;padding:12px;border-radius:12px}
+#report{width:794px;min-height:1123px;background:#fff;margin:auto;padding:25px 27px 22px;color:#15253a;box-shadow:0 4px 18px #0002}
+.rhead{display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid var(--navy);padding-bottom:12px}
+.brand{display:flex;gap:12px;align-items:center}.drop{font-size:47px;color:#0785cf}.brand strong{font-size:30px;color:var(--navy)}.brand small{display:block;font-size:12px;font-weight:bold}.datebox{background:var(--blue);padding:12px;border-radius:9px;font-weight:bold;font-size:12px;line-height:1.8}
+.rtitle{margin:13px 0;background:var(--navy);color:white;text-align:center;padding:9px;border-radius:6px;font-size:17px;font-weight:bold}
+.people{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:13px}.person{background:var(--blue);padding:8px;border-radius:6px;font-size:12px;font-weight:bold}
+.rcols{display:grid;grid-template-columns:1fr 1fr;gap:14px}.rsection{margin-bottom:10px;break-inside:avoid}
+.rsection h3{background:var(--navy);color:white;margin:0;padding:7px 9px;border-radius:6px;font-size:12px}
+.rtable{width:100%;border-collapse:collapse;font-size:11px}.rtable td{border:1px solid #9bb0c6;padding:5px 7px}.rtable td:first-child{width:54%;background:#f3f7fc}.subhead{background:var(--blue);font-weight:bold;color:var(--navy);padding:5px 7px;font-size:11px;border:1px solid #9bb0c6}
+.rnote{background:#e3f4ea;border:1px solid #8ccaa6;border-radius:7px;padding:8px;font-size:10px;line-height:1.4;margin-top:7px}
+.observ{min-height:170px;border:1px solid #9bb0c6;padding:10px;font-size:11px;white-space:pre-wrap;line-height:1.5}
+.rfooter{border-top:2px solid #1685c1;margin-top:12px;padding-top:8px;text-align:center;color:var(--navy);font-style:italic;font-weight:bold;font-size:12px}
+@media(max-width:700px){.grid{grid-template-columns:1fr}header{padding:15px}.rcols{gap:10px}#report{transform-origin:top left}}
+</style>
+</head>
+<body>
+<header><div class="logo">💧</div><div><h1>ETA | CONTROLE OPERACIONAL</h1><p>Registro e relatório de passagem de turno</p></div></header>
+<main>
+<div class="tabs">
+<button class="tab active" data-tab="form">Novo relatório</button><button class="tab" data-tab="history">Histórico</button><button class="tab" data-tab="preview">Prévia A4</button>
+</div>
+<section id="form" class="panel">
+<h2>Preencher dados do turno</h2>
+<div class="grid">
+<div class="group"><h3>Identificação</h3>
+<div class="field"><label>Data</label><input id="date" type="date"></div>
+<div class="field"><label>Horário</label><input id="time" type="time"></div>
+<div class="field"><label>Responsável pela entrega</label><input id="from" placeholder="Nome do operador"></div>
+<div class="field"><label>Responsável pelo recebimento</label><input id="to" placeholder="Nome do operador"></div></div>
+<div class="group"><h3>Água tratada</h3>
+<div class="field"><label>Turbidez (NTU)</label><input id="treatedTurb" placeholder="Ex.: 3,15"></div>
+<div class="field"><label>Flúor</label><input id="fluor" placeholder="Ex.: 0,83"></div>
+<div class="field"><label>Cloro</label><input id="chlorine" placeholder="Ex.: 2,15"></div>
+<div class="field"><label>pH</label><input id="treatedPh" placeholder="Ex.: 7,0"></div></div>
+<div class="group"><h3>Água bruta</h3>
+<div class="field"><label>Turbidez (NTU)</label><input id="rawTurb"></div>
+<div class="field"><label>pH</label><input id="rawPh"></div>
+<div class="field"><label>Vazão da ETA (se aplicável)</label><input id="flow"></div></div>
+<div class="group"><h3>Sulfato</h3>
+<div class="field"><label>Dosagem (ml/min)</label><input id="sulfateDose"></div>
+<div class="field"><label>Densidade (kg/L)</label><input id="sulfateDensity"></div>
+<div class="field"><label>Horário das tinas</label><input id="sulfateTime" type="time"></div></div>
+<div class="group"><h3>Carbonato</h3>
+<div class="field"><label>Dosagem (ml/min)</label><input id="carbonateDose"></div>
+<div class="field"><label>Densidade (kg/L)</label><input id="carbonateDensity"></div>
+<div class="field"><label>Horário das tinas</label><input id="carbonateTime" type="time"></div></div>
+<div class="group"><h3>Decantadores</h3>
+<div class="field"><label>Bromotimol</label><input id="bromothymol"></div>
+<div class="field"><label>Aspecto</label><input id="aspect"></div>
+<div class="field"><label>pH de floculação</label><input id="flocPh"></div>
+<div class="field"><label>Horário da lavagem</label><input id="decanterWash"></div></div>
+<div class="group"><h3>Filtros</h3>
+<div class="field"><label>Horário da lavagem</label><input id="filterWash"></div>
+<div class="field"><label>Distância até a guilhotina</label><input id="gateDistance"></div></div>
+<div class="group"><h3>Reservatórios</h3>
+<div class="field"><label>Caixa grande</label><input id="largeTank" placeholder="Cheia / nível"></div>
+<div class="field"><label>Caixa pequena</label><input id="smallTank"></div>
+<div class="field"><label>Reservatório</label><input id="reservoir"></div></div>
+<div class="group"><h3>Salmoura</h3>
+<div class="field"><label>Limpeza</label><input id="brineClean" placeholder="OK"></div>
+<div class="field"><label>Abastecimento</label><input id="brineSupply" placeholder="OK"></div>
+<div class="field"><label>Produtor de cloro</label><input id="chlorineMaker" placeholder="OK"></div></div>
+<div class="group"><h3>Bombas</h3>
+<div class="field"><label>Bomba Tite</label><input id="pumpTite"></div>
+<div class="field"><label>Bomba Azul</label><input id="pumpBlue"></div></div>
+<div class="group"><h3>Observações</h3><div class="field"><label>Anotações da passagem de turno</label><textarea id="notes" placeholder="Registre ocorrências, lavagens, ajustes e avisos..."></textarea></div></div>
+</div>
+<div class="actions"><button class="primary" id="saveBtn">Salvar no histórico</button><button class="secondary" id="previewBtn">Visualizar relatório A4</button><button class="secondary" id="clearBtn">Limpar formulário</button></div>
+<p class="note">Nesta primeira versão, os registros ficam salvos neste navegador/dispositivo. Para compartilhar o mesmo histórico entre vários operadores e celulares, será necessário conectar um banco de dados online e autenticação.</p>
+</section>
+<section id="history" class="panel hidden"><h2>Histórico de passagens de turno</h2><div id="historyList"></div><p class="note">Os registros podem ser abertos para gerar novamente a imagem do relatório.</p></section>
+<section id="preview" class="panel hidden"><h2>Prévia do relatório – A4</h2>
+<div class="actions" style="margin-bottom:12px"><button class="primary" id="jpgBtn">Baixar imagem JPG</button><button class="whats" id="shareBtn">Compartilhar pelo WhatsApp</button></div>
+<div id="reportWrap"><article id="report">
+<div class="rhead"><div class="brand"><span class="drop">💧</span><div><strong>ETA</strong><small>ESTAÇÃO DE TRATAMENTO DE ÁGUA<br>Qualidade da água, saúde para todos</small></div></div><div class="datebox" id="rdate"></div></div>
+<div class="rtitle">RELATÓRIO OPERACIONAL – PASSAGEM DE TURNO</div><div class="people"><div class="person" id="rfrom"></div><div class="person" id="rto"></div></div>
+<div class="rcols"><div id="leftCol"></div><div id="rightCol"></div></div>
+<div class="rfooter">Compromisso com a qualidade da água</div>
+</article></div>
+</section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const ids=['date','time','from','to','treatedTurb','fluor','chlorine','treatedPh','rawTurb','rawPh','flow','sulfateDose','sulfateDensity','sulfateTime','carbonateDose','carbonateDensity','carbonateTime','bromothymol','aspect','flocPh','decanterWash','filterWash','gateDistance','largeTank','smallTank','reservoir','brineClean','brineSupply','chlorineMaker','pumpTite','pumpBlue','notes'];
+const labels={treatedTurb:'Turbidez',fluor:'Flúor',chlorine:'Cloro',treatedPh:'pH',rawTurb:'Turbidez',rawPh:'pH',sulfateDose:'Dosagem',sulfateDensity:'Densidade',sulfateTime:'Tinas às',carbonateDose:'Dosagem',carbonateDensity:'Densidade',carbonateTime:'Tinas às',bromothymol:'Bromotimol',aspect:'Aspecto',flocPh:'pH floculação',decanterWash:'Lavagem',filterWash:'Lavagem dos filtros',gateDistance:'Distância guilhotina',largeTank:'Caixa grande',smallTank:'Caixa pequena',reservoir:'Reservatório',brineClean:'Limpeza',brineSupply:'Abastecimento',chlorineMaker:'Produtor de cloro',pumpTite:'Tite',pumpBlue:'Azul'};
+function getData(){let d={};ids.forEach(k=>d[k]=$(k).value);return d}
+function setData(d){ids.forEach(k=>$(k).value=d[k]||'');renderReport()}
+function timeFmt(v){return v?v.slice(0,2)+'h'+v.slice(3):''}
+function esc(s){return String(s||'—').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function table(rows){return '<table class="rtable">'+rows.map(x=>'<tr><td>'+esc(x[0])+'</td><td><b>'+esc(x[1])+'</b></td></tr>').join('')+'</table>'}
+function section(title,body){return '<div class="rsection"><h3>'+title+'</h3>'+body+'</div>'}
+function renderReport(){
+ const d=getData(); const date=d.date?d.date.split('-').reverse().join('/'):'—';
+ $('rdate').innerHTML='▦ Data: '+esc(date)+'<br>◷ Horário: '+esc(timeFmt(d.time)||'—');
+ $('rfrom').textContent='Responsável pela entrega: '+(d.from||'—');$('rto').textContent='Responsável pelo recebimento: '+(d.to||'—');
+ const L=[];
+ L.push(section('1. CONTROLE DA QUALIDADE DA ÁGUA','<div class="subhead">ÁGUA TRATADA</div>'+table([['Turbidez',d.treatedTurb?d.treatedTurb+' NTU':'—'],['Flúor',d.fluor],['Cloro',d.chlorine],['pH',d.treatedPh]])+'<div class="subhead">ÁGUA BRUTA</div>'+table([['Turbidez',d.rawTurb?d.rawTurb+' NTU':'—'],['pH',d.rawPh]])+'<div class="rnote"><b>Condição registrada:</b> turbidez da água tratada: '+esc(d.treatedTurb||'não informada')+' NTU. Avaliar conforme o padrão operacional aplicável.</div>'));
+ L.push(section('2. DOSAGEM DE PRODUTOS QUÍMICOS','<div class="subhead">SULFATO</div>'+table([['Dosagem',d.sulfateDose?d.sulfateDose+' ml/min':'—'],['Densidade',d.sulfateDensity?d.sulfateDensity+' kg/L':'—'],['Tinas às',timeFmt(d.sulfateTime)]])+'<div class="subhead">CARBONATO</div>'+table([['Dosagem',d.carbonateDose?d.carbonateDose+' ml/min':'—'],['Densidade',d.carbonateDensity?d.carbonateDensity+' kg/L':'—'],['Tinas às',timeFmt(d.carbonateTime)]])));
+ L.push(section('3. CONTROLE DOS DECANTADORES',table([['Bromotimol',d.bromothymol],['Aspecto',d.aspect],['pH de floculação',d.flocPh],['Lavagem',d.decanterWash]])));
+ L.push(section('4. CONTROLE DOS FILTROS',table([['Lavagem dos filtros',timeFmt(d.filterWash)],['Distância à guilhotina',d.gateDistance]])));
+ $('leftCol').innerHTML=L.join('');
+ const R=[];
+ R.push(section('5. CONTROLE DOS RESERVATÓRIOS',table([['Caixa grande',d.largeTank],['Caixa pequena',d.smallTank],['Reservatório',d.reservoir]])));
+ R.push(section('6. SISTEMA DE SALMOURA',table([['Limpeza',d.brineClean],['Abastecimento',d.brineSupply],['Produtor de cloro',d.chlorineMaker]])));
+ R.push(section('7. FUNCIONAMENTO DAS BOMBAS',table([['Tite',d.pumpTite],['Azul',d.pumpBlue]])));
+ R.push(section('8. OBSERVAÇÕES / PASSAGEM DE TURNO','<div class="observ">'+esc(d.notes)+'</div>'));
+ $('rightCol').innerHTML=R.join('');
+}
+function showTab(tab){document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));['form','history','preview'].forEach(t=>$(t).classList.toggle('hidden',t!==tab));if(tab==='preview')renderReport();if(tab==='history')renderHistory()}
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+$('previewBtn').onclick=()=>{renderReport();showTab('preview')};
+$('saveBtn').onclick=()=>{let d=getData();if(!d.date||!d.from){alert('Preencha pelo menos a data e o responsável pela entrega.');return}let h=JSON.parse(localStorage.getItem('eta-turnos')||'[]');d.id=Date.now();h.unshift(d);localStorage.setItem('eta-turnos',JSON.stringify(h));alert('Relatório salvo no histórico deste dispositivo.');renderHistory()};
+$('clearBtn').onclick=()=>{if(confirm('Limpar todos os campos?')){ids.forEach(k=>$(k).value='');$('date').value=new Date().toISOString().slice(0,10)}};
+function renderHistory(){let h=JSON.parse(localStorage.getItem('eta-turnos')||'[]');$('historyList').innerHTML=h.length?h.map(x=>`<div class="historyItem"><div><b>${esc(x.date?.split('-').reverse().join('/')||'')}</b><br><small>${esc(x.from||'')} → ${esc(x.to||'')} • ${esc(timeFmt(x.time))}</small></div><div><button class="secondary" data-open="${x.id}">Abrir</button> <button class="danger" data-del="${x.id}">Excluir</button></div></div>`).join(''):'<p class="note">Nenhum relatório salvo ainda.</p>';
+document.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{let d=h.find(x=>x.id==b.dataset.open);setData(d);showTab('preview')});
+document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{if(confirm('Excluir este registro?')){localStorage.setItem('eta-turnos',JSON.stringify(h.filter(x=>x.id!=b.dataset.del)));renderHistory()}})}
+async function makeJpg(){renderReport();if(!window.html2canvas){alert('Não foi possível carregar o gerador de imagem. Verifique a internet.');return null}let c=await html2canvas($('report'),{scale:2,backgroundColor:'#ffffff',useCORS:true});return await new Promise(resolve=>c.toBlob(resolve,'image/jpeg',0.96))}
+$('jpgBtn').onclick=async()=>{let blob=await makeJpg();if(!blob)return;let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Relatorio_ETA_'+($('date').value||'turno')+'.jpg';a.click();URL.revokeObjectURL(a.href)};
+$('shareBtn').onclick=async()=>{let blob=await makeJpg();if(!blob)return;let file=new File([blob],'Relatorio_ETA.jpg',{type:'image/jpeg'});if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:'Relatório de passagem de turno ETA',text:'Relatório operacional da ETA'});return}catch(e){if(e.name==='AbortError')return}}
+let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Relatorio_ETA.jpg';a.click();alert('A imagem foi baixada. Abra o WhatsApp, selecione a conversa e anexe o JPG baixado.');};
+$('date').value=new Date().toISOString().slice(0,10);
+if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+renderReport();
+</script>
+</body></html>
