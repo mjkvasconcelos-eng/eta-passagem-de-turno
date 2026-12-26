@@ -15,7 +15,7 @@ button,.tab{border:0;border-radius:9px;padding:11px 15px;font-weight:700;cursor:
 .tab{background:#dce6f0;color:var(--navy)}.tab.active{background:var(--navy);color:white}
 .panel{background:white;border:1px solid #d8e2ec;border-radius:14px;padding:18px;margin-bottom:16px;box-shadow:0 4px 18px #173b5b0c}
 h2{font-size:17px;color:var(--navy);margin:0 0 14px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.group{border:1px solid #d9e4ef;border-radius:11px;padding:13px}.group h3{margin:0 0 11px;color:var(--navy);font-size:14px}
+.group{border:1px solid #d9e4ef;border-radius:11px;padding:13px}.group h3{margin:0 0 11px;color:var(--navy);font-size:14px}.maintenance{border:2px solid #dc2626;background:#fff7f7}.maintenance h3{color:#b91c1c}.maintenance label{color:#991b1b}
 label{display:block;font-size:12px;color:#42546a;font-weight:700;margin-bottom:4px}
 input,textarea,select{width:100%;padding:10px;border:1px solid #bdcddd;border-radius:8px;background:#fff;font:14px Arial;color:#172638}
 textarea{min-height:78px;resize:vertical}.field{margin-bottom:9px}
@@ -53,6 +53,7 @@ textarea{min-height:78px;resize:vertical}.field{margin-bottom:9px}
 <div class="field"><label>Horário</label><input id="time" type="time"></div>
 <div class="field"><label>Responsável pela entrega</label><input id="from" placeholder="Nome do operador"></div>
 <div class="field"><label>Responsável pelo recebimento</label><input id="to" placeholder="Nome do operador"></div></div>
+<div class="group maintenance"><h3>🔴 PLANTONISTA DE MANUTENÇÃO</h3><div class="field"><label>Nome do plantonista</label><input id="maintenanceTech" placeholder="Nome"></div></div>
 <div class="group"><h3>Água tratada</h3>
 <div class="field"><label>Turbidez (NTU)</label><input id="treatedTurb" placeholder="Ex.: 3,15"></div>
 <div class="field"><label>Flúor</label><input id="fluor" placeholder="Ex.: 0,83"></div>
@@ -61,7 +62,7 @@ textarea{min-height:78px;resize:vertical}.field{margin-bottom:9px}
 <div class="group"><h3>Água bruta</h3>
 <div class="field"><label>Turbidez (NTU)</label><input id="rawTurb"></div>
 <div class="field"><label>pH</label><input id="rawPh"></div>
-<div class="field"><label>Vazão da ETA (se aplicável)</label><input id="flow"></div></div>
+<div class="field"><label>Vazão da ETA (L/s)</label><input id="flow" inputmode="decimal" placeholder="Ex.: 17,89"></div></div>
 <div class="group"><h3>Sulfato</h3>
 <div class="field"><label>Dosagem (ml/min)</label><input id="sulfateDose"></div>
 <div class="field"><label>Densidade (kg/L)</label><input id="sulfateDensity"></div>
@@ -99,7 +100,7 @@ textarea{min-height:78px;resize:vertical}.field{margin-bottom:9px}
 <div class="actions" style="margin-bottom:12px"><button class="primary" id="jpgBtn">Baixar imagem JPG</button><button class="whats" id="shareBtn">Compartilhar pelo WhatsApp</button></div>
 <div id="reportWrap"><article id="report">
 <div class="rhead"><div class="brand"><span class="drop">💧</span><div><strong>ETA</strong><small>ESTAÇÃO DE TRATAMENTO DE ÁGUA<br>Qualidade da água, saúde para todos</small></div></div><div class="datebox" id="rdate"></div></div>
-<div class="rtitle">RELATÓRIO OPERACIONAL – PASSAGEM DE TURNO</div><div class="people"><div class="person" id="rfrom"></div><div class="person" id="rto"></div></div>
+<div class="rtitle">RELATÓRIO OPERACIONAL – PASSAGEM DE TURNO</div><div class="people"><div class="person" id="rfrom"></div><div class="person" id="rto"></div></div><div id="rmaintenance" style="background:#fee2e2;border:2px solid #dc2626;color:#991b1b;border-radius:6px;padding:8px 10px;margin:-5px 0 12px;font-size:12px;font-weight:bold"></div>
 <div class="rcols"><div id="leftCol"></div><div id="rightCol"></div></div>
 <div class="rfooter">Compromisso com a qualidade da água</div>
 </article></div>
@@ -127,7 +128,7 @@ installButton.onclick=async()=>{
  }
 };
 if(window.matchMedia('(display-mode: standalone)').matches||navigator.standalone)installButton.classList.add('hidden');
-const ids=['date','time','from','to','treatedTurb','fluor','chlorine','treatedPh','rawTurb','rawPh','flow','sulfateDose','sulfateDensity','sulfateTime','carbonateDose','carbonateDensity','carbonateTime','bromothymol','aspect','flocPh','decanterWash','filterWash','gateDistance','largeTank','smallTank','reservoir','brineClean','brineSupply','chlorineMaker','pumpTite','pumpBlue','notes'];
+const ids=['date','time','from','to','maintenanceTech','treatedTurb','fluor','chlorine','treatedPh','rawTurb','rawPh','flow','sulfateDose','sulfateDensity','sulfateTime','carbonateDose','carbonateDensity','carbonateTime','bromothymol','aspect','flocPh','decanterWash','filterWash','gateDistance','largeTank','smallTank','reservoir','brineClean','brineSupply','chlorineMaker','pumpTite','pumpBlue','notes'];
 const labels={treatedTurb:'Turbidez',fluor:'Flúor',chlorine:'Cloro',treatedPh:'pH',rawTurb:'Turbidez',rawPh:'pH',sulfateDose:'Dosagem',sulfateDensity:'Densidade',sulfateTime:'Tinas às',carbonateDose:'Dosagem',carbonateDensity:'Densidade',carbonateTime:'Tinas às',bromothymol:'Bromotimol',aspect:'Aspecto',flocPh:'pH floculação',decanterWash:'Lavagem',filterWash:'Lavagem dos filtros',gateDistance:'Distância guilhotina',largeTank:'Caixa grande',smallTank:'Caixa pequena',reservoir:'Reservatório',brineClean:'Limpeza',brineSupply:'Abastecimento',chlorineMaker:'Produtor de cloro',pumpTite:'Tite',pumpBlue:'Azul'};
 function getData(){let d={};ids.forEach(k=>d[k]=$(k).value);return d}
 function setData(d){ids.forEach(k=>$(k).value=d[k]||'');renderReport()}
@@ -139,8 +140,9 @@ function renderReport(){
  const d=getData(); const date=d.date?d.date.split('-').reverse().join('/'):'—';
  $('rdate').innerHTML='▦ Data: '+esc(date)+'<br>◷ Horário: '+esc(timeFmt(d.time)||'—');
  $('rfrom').textContent='Responsável pela entrega: '+(d.from||'—');$('rto').textContent='Responsável pelo recebimento: '+(d.to||'—');
+ $('rmaintenance').innerHTML='<b>PLANTONISTA DE MANUTENÇÃO:</b> '+esc(d.maintenanceTech||'—');
  const L=[];
- L.push(section('1. CONTROLE DA QUALIDADE DA ÁGUA','<div class="subhead">ÁGUA TRATADA</div>'+table([['Turbidez',d.treatedTurb?d.treatedTurb+' NTU':'—'],['Flúor',d.fluor],['Cloro',d.chlorine],['pH',d.treatedPh]])+'<div class="subhead">ÁGUA BRUTA</div>'+table([['Turbidez',d.rawTurb?d.rawTurb+' NTU':'—'],['pH',d.rawPh]])+'<div class="rnote"><b>Condição registrada:</b> turbidez da água tratada: '+esc(d.treatedTurb||'não informada')+' NTU. Avaliar conforme o padrão operacional aplicável.</div>'));
+ L.push(section('1. CONTROLE DA QUALIDADE DA ÁGUA','<div class="subhead">ÁGUA TRATADA</div>'+table([['Turbidez',d.treatedTurb?d.treatedTurb+' NTU':'—'],['Flúor',d.fluor],['Cloro',d.chlorine],['pH',d.treatedPh]])+'<div class="subhead">ÁGUA BRUTA</div>'+table([['Turbidez',d.rawTurb?d.rawTurb+' NTU':'—'],['pH',d.rawPh],['Vazão da ETA',d.flow?d.flow+' L/s':'—']])+'<div class="rnote"><b>Condição registrada:</b> turbidez da água tratada: '+esc(d.treatedTurb||'não informada')+' NTU. Avaliar conforme o padrão operacional aplicável.</div>'));
  L.push(section('2. DOSAGEM DE PRODUTOS QUÍMICOS','<div class="subhead">SULFATO</div>'+table([['Dosagem',d.sulfateDose?d.sulfateDose+' ml/min':'—'],['Densidade',d.sulfateDensity?d.sulfateDensity+' kg/L':'—'],['Tinas às',timeFmt(d.sulfateTime)]])+'<div class="subhead">CARBONATO</div>'+table([['Dosagem',d.carbonateDose?d.carbonateDose+' ml/min':'—'],['Densidade',d.carbonateDensity?d.carbonateDensity+' kg/L':'—'],['Tinas às',timeFmt(d.carbonateTime)]])));
  L.push(section('3. CONTROLE DOS DECANTADORES',table([['Bromotimol',d.bromothymol],['Aspecto',d.aspect],['pH de floculação',d.flocPh],['Lavagem',d.decanterWash]])));
  L.push(section('4. CONTROLE DOS FILTROS',table([['Lavagem dos filtros',timeFmt(d.filterWash)],['Distância à guilhotina',d.gateDistance]])));
