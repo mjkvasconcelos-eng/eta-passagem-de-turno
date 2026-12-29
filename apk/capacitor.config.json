@@ -1,0 +1,10 @@
+{
+  "appId": "br.com.etacontrole.turno",
+  "appName": "ETA Controle Operacional",
+  "webDir": "www",
+  "server": {
+    "url": "https://mjkvasconcelos-eng.github.io/eta-passagem-de-turno/v2/",
+    "cleartext": false,
+    "androidScheme": "https"
+  }
+}
