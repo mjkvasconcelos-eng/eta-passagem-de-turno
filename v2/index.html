@@ -76,5 +76,18 @@ async function makeJpg(){renderReport();if(!window.html2canvas){alert('Não foi 
 $('jpgBtn').onclick=async()=>{const blob=await makeJpg();if(!blob)return;const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Relatorio_ETA_'+($('date').value||'turno')+'.jpg';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
 $('shareBtn').onclick=()=>{renderReport();const d=getData();const msg=['*ETA — PASSAGEM DE TURNO*','Data: '+(d.date?d.date.split('-').reverse().join('/'):'—'),'Horário: '+tf(d.time),'Entrega: '+(d.from||'—'),'Recebimento: '+(d.to||'—'),'Plantonista de manutenção: '+(d.maintenanceTech||'—'),'','*QUALIDADE DA ÁGUA*','Água bruta — turbidez: '+(d.rawTurb||'—')+' NTU | pH: '+(d.rawPh||'—'),'Água tratada — turbidez: '+(d.treatedTurb||'—')+' NTU | pH: '+(d.treatedPh||'—'),'Vazão da ETA: '+(d.flow||'—')+' L/s','','*DOSAGEM*','Sulfato: '+(d.sulfateDose||'—')+' mL/min','Carbonato: '+(d.carbonateDose||'—')+' mL/min','','*OBSERVAÇÕES*',d.notes||'Sem observações.'].join('\\n');window.location.href='https://wa.me/?text='+encodeURIComponent(msg)}
 
-$('date').value=new Date().toISOString().slice(0,10);renderReport();if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('../sw.js').catch(()=>{}));
+$('date').value=new Date().toISOString().slice(0,10);renderReport();
+if('serviceWorker' in navigator){
+  window.addEventListener('load',async()=>{
+    try{
+      const hadController=!!navigator.serviceWorker.controller;
+      const registration=await navigator.serviceWorker.register('../sw.js',{updateViaCache:'none'});
+      await registration.update();
+      let refreshing=false;
+      navigator.serviceWorker.addEventListener('controllerchange',()=>{
+        if(hadController&&!refreshing){refreshing=true;window.location.reload();}
+      });
+    }catch(error){console.warn('Não foi possível verificar atualizações agora.',error);}
+  });
+}
 </script></body></html>
